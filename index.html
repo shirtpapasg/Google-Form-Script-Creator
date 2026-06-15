@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Science Worksheet → Google Form</title>
+<style>
+  :root {
+    --bg: #F0F4F8;
+    --surface: #FFFFFF;
+    --surface2: #F8FAFC;
+    --border: #CBD5E1;
+    --border-focus: #3B82F6;
+    --accent: #1D4ED8;
+    --accent-light: #DBEAFE;
+    --accent-hover: #1E40AF;
+    --green: #059669;
+    --green-light: #D1FAE5;
+    --orange: #D97706;
+    --orange-light: #FEF3C7;
+    --red: #DC2626;
+    --red-light: #FEE2E2;
+    --text: #0F172A;
+    --text2: #475569;
+    --text3: #94A3B8;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.06);
+    --shadow-lg: 0 4px 6px rgba(0,0,0,.05), 0 10px 30px rgba(0,0,0,.1);
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: 'JetBrains Mono', 'Fira Code', monospace;
+  }
+ 
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+ 
+  /* ── Header ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 0 var(--border);
+  }
+ 
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-icon svg { width: 18px; height: 18px; }
+ 
+  header h1 { font-size: 15px; font-weight: 600; color: var(--text); }
+  header p  { font-size: 12px; color: var(--text2); }
+ 
+  .header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+ 
+  /* ── Step Nav ── */
+  .step-nav {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    overflow-x: auto;
+  }
+ 
+  .step-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 20px;
+    font-size: 13px;
+    color: var(--text3);
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    cursor: default;
+    transition: color .2s, border-color .2s;
+  }
+  .step-item.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .step-item.done   { color: var(--green); }
+ 
+  .step-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1.5px solid var(--border);
+    flex-shrink: 0;
+  }
+  .step-item.active .step-num { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+  .step-item.done   .step-num { background: var(--green-light); border-color: var(--green); color: var(--green); }
+ 
+  .step-arrow { color: var(--border); padding: 0 4px; font-size: 16px; }
+ 
+  /* ── Layout ── */
+  main { max-width: 900px; margin: 0 auto; padding: 32px 24px; }
+ 
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+ 
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+ 
+  .card-desc { font-size: 13px; color: var(--text2); margin-bottom: 20px; }
+ 
+  /* ── Upload zones ── */
+  .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+ 
+  @media (max-width: 600px) { .upload-grid { grid-template-columns: 1fr; } }
+ 
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    position: relative;
+  }
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .drop-zone.has-file {
+    border-color: var(--green);
+    background: var(--green-light);
+  }
+  .drop-zone input[type=file] {
+    position: absolute; inset: 0;
+    opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .drop-icon { font-size: 28px; margin-bottom: 8px; }
+  .drop-label { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .drop-sub   { font-size: 12px; color: var(--text2); }
+  .drop-badge {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 3px 10px;
+    background: var(--green);
+    color: #fff;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+ 
+  /* ── API key input ── */
+  .api-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    margin-bottom: 16px;
+  }
+  .field-group { flex: 1; }
+  .field-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+ 
+  input[type=text], input[type=password], select, textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface);
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(59,130,246,.15);
+  }
+ 
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 9px 18px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all .18s;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-outline { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+  .btn-outline:hover:not(:disabled) { background: var(--accent-light); }
+  .btn-green  { background: var(--green); color: #fff; }
+  .btn-green:hover:not(:disabled) { background: #047857; }
+  .btn-ghost { background: transparent; color: var(--text2); border: 1.5px solid var(--border); }
+  .btn-ghost:hover:not(:disabled) { background: var(--bg); }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-danger:hover:not(:disabled) { background: #B91C1C; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-full { width: 100%; }
+ 
+  /* ── Progress ── */
+  .progress-wrap { margin: 16px 0; }
+  .progress-bar { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width .4s; }
+  .progress-label { font-size: 12px; color: var(--text2); display: flex; justify-content: space-between; }
+ 
+  /* ── Alerts ── */
+  .alert {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .alert-info    { background: var(--accent-light); color: #1E40AF; border: 1px solid #BFDBFE; }
+  .alert-warn    { background: var(--orange-light); color: #92400E; border: 1px solid #FDE68A; }
+  .alert-success { background: var(--green-light);  color: #065F46; border: 1px solid #A7F3D0; }
+  .alert-error   { background: var(--red-light);    color: #991B1B; border: 1px solid #FECACA; }
+  .alert-icon    { flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+ 
+  /* ── Question Editor ── */
+  #questions-container { display: flex; flex-direction: column; gap: 16px; }
+ 
+  .q-card {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .q-card:hover { border-color: #94A3B8; }
+ 
+  .q-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .q-badge {
+    font-size: 11px; font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .badge-mcq  { background: #EDE9FE; color: #5B21B6; }
+  .badge-oeq  { background: #FEF9C3; color: #713F12; }
+  .badge-true { background: var(--green-light); color: #065F46; }
+ 
+  .q-title { flex: 1; font-size: 13px; font-weight: 500; color: var(--text); }
+  .q-toggle { color: var(--text3); font-size: 18px; }
+ 
+  .q-body { padding: 16px; display: none; }
+  .q-card.expanded .q-body { display: block; }
+  .q-card.expanded .q-toggle { transform: rotate(180deg); }
+ 
+  .field-row { margin-bottom: 12px; }
+  .field-row label { display: block; font-size: 11px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 5px; }
+ 
+  .options-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+ 
+  .option-row {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .option-letter {
+    width: 26px; height: 26px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--text2);
+    flex-shrink: 0;
+  }
+  .option-row.is-answer .option-letter { background: var(--green-light); border-color: var(--green); color: var(--green); }
+  .option-row input[type=text] { flex: 1; }
+ 
+  .answer-select {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .ans-chip {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text2);
+    transition: all .15s;
+  }
+  .ans-chip.selected { background: var(--green); color: #fff; border-color: var(--green); }
+ 
+  /* ── Script output ── */
+  .script-box {
+    background: #0F172A;
+    color: #E2E8F0;
+    border-radius: var(--radius);
+    padding: 20px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-x: auto;
+    max-height: 480px;
+    overflow-y: auto;
+    white-space: pre;
+    position: relative;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 12px; right: 12px;
+  }
+ 
+  /* ── Misc ── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+  .row-flex { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .ml-auto { margin-left: auto; }
+ 
+  .spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+ 
+  .section { display: none; }
+  .section.visible { display: block; }
+ 
+  .hint { font-size: 11px; color: var(--text3); margin-top: 4px; }
+ 
+  .stats-row {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .stat-box {
+    flex: 1; min-width: 100px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    text-align: center;
+  }
+  .stat-num { font-size: 24px; font-weight: 700; color: var(--accent); }
+  .stat-lbl { font-size: 11px; color: var(--text2); }
+ 
+  .confidence-low  { color: var(--red); }
+  .confidence-mid  { color: var(--orange); }
+  .confidence-high { color: var(--green); }
+ 
+  /* hide file inputs visually but keep accessible */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+</style>
+</head>
+<body>
+ 
+<!-- ══════════════ HEADER ══════════════ -->
+<header>
+  <div class="logo-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+      <rect x="9" y="3" width="6" height="4" rx="1"/>
+      <path d="M9 12h6M9 16h4"/>
+    </svg>
+  </div>
+  <div>
+    <h1>Science Worksheet → Google Form</h1>
+    <p>Upload PDF worksheets · Extract with AI · Export Google Apps Script</p>
+  </div>
+  <div class="header-right">
+    <span id="header-status" style="font-size:12px;color:var(--text3)">Ready</span>
+  </div>
+</header>
+ 
+<!-- ══════════════ STEP NAV ══════════════ -->
+<nav class="step-nav">
+  <div class="step-item active" id="nav-1">
+    <div class="step-num">1</div> Upload PDFs
+  </div>
+  <div class="step-arrow">›</div>
+  <div class="step-item" id="nav-2">
+    <div class="step-num">2</div> Extract Questions
+  </div>
+  <div class="step-arrow">›</div>
+  <div class="step-item" id="nav-3">
+    <div class="step-num">3</div> Review &amp; Edit
+  </div>
+  <div class="step-arrow">›</div>
+  <div class="step-item" id="nav-4">
+    <div class="step-num">4</div> Export Script
+  </div>
+</nav>
+ 
+<!-- ══════════════ MAIN ══════════════ -->
+<main>
+ 
+  <!-- ────── SECTION 1: Upload ────── -->
+  <div class="section visible" id="sec-1">
+ 
+    <div class="card">
+      <div class="card-title">
+        <span>🔑</span> Anthropic API Key
+      </div>
+      <div class="card-desc">Your key is used only in your browser to call Claude's vision API. It is never sent to any server.</div>
+      <div class="api-row">
+        <div class="field-group">
+          <label>API Key</label>
+          <input type="password" id="api-key" placeholder="sk-ant-api03-…" autocomplete="off">
+        </div>
+        <button class="btn btn-outline" onclick="toggleApiKey()">Show</button>
+      </div>
+      <div class="hint">Need a key? Visit <a href="https://console.anthropic.com/keys" target="_blank" style="color:var(--accent)">console.anthropic.com/keys</a></div>
+    </div>
+ 
+    <div class="card">
+      <div class="card-title"><span>📄</span> Upload Worksheets</div>
+      <div class="card-desc">Upload the <strong>question PDF</strong> and the <strong>answer/marking scheme PDF</strong> separately. The AI will match answers to questions automatically.</div>
+ 
+      <div class="upload-grid">
+        <div>
+          <p style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Questions PDF</p>
+          <div class="drop-zone" id="drop-q" onclick="document.getElementById('file-q').click()">
+            <div class="drop-icon">📝</div>
+            <div class="drop-label">Click or drag PDF here</div>
+            <div class="drop-sub">Question paper / worksheet</div>
+            <input type="file" id="file-q" accept=".pdf" onchange="handleFile('q',this)">
+          </div>
+        </div>
+        <div>
+          <p style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Answers / Mark Scheme PDF</p>
+          <div class="drop-zone" id="drop-a" onclick="document.getElementById('file-a').click()">
+            <div class="drop-icon">✅</div>
+            <div class="drop-label">Click or drag PDF here</div>
+            <div class="drop-sub">Answer key or marking scheme</div>
+            <input type="file" id="file-a" accept=".pdf" onchange="handleFile('a',this)">
+          </div>
+        </div>
+      </div>
+ 
+      <div class="divider"></div>
+ 
+      <div class="field-row">
+        <label>Form Title</label>
+        <input type="text" id="form-title" value="Primary Science Worksheet" placeholder="e.g. P6 Science NWA2 Practice">
+      </div>
+ 
+      <div class="row-flex">
+        <div class="field-group" style="max-width:220px">
+          <label>Extraction Detail</label>
+          <select id="detail-level">
+            <option value="standard">Standard (faster)</option>
+            <option value="thorough" selected>Thorough (recommended)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary ml-auto" id="btn-extract" onclick="startExtraction()" disabled>
+          Extract Questions →
+        </button>
+      </div>
+    </div>
+ 
+  </div>
+ 
+  <!-- ────── SECTION 2: Extracting ────── -->
+  <div class="section" id="sec-2">
+    <div class="card">
+      <div class="card-title">🔍 Extracting Questions with AI Vision</div>
+      <div class="card-desc">Claude is reading each page of your PDF. It only reports what it can clearly see — uncertain text is flagged for your review.</div>
+ 
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+        <div class="progress-label">
+          <span id="prog-label">Starting…</span>
+          <span id="prog-pct">0%</span>
+        </div>
+      </div>
+ 
+      <div id="page-log" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-top:12px"></div>
+    </div>
+  </div>
+ 
+  <!-- ────── SECTION 3: Review & Edit ────── -->
+  <div class="section" id="sec-3">
+    <div class="card">
+      <div class="row-flex" style="margin-bottom:16px">
+        <div>
+          <div class="card-title">✏️ Review &amp; Edit Questions</div>
+          <div class="card-desc" style="margin-bottom:0">Check extracted content. Edit any question, option, or answer. Low-confidence items are highlighted.</div>
+        </div>
+        <div class="ml-auto row-flex">
+          <button class="btn btn-ghost btn-sm" onclick="addQuestion()">+ Add Question</button>
+          <button class="btn btn-primary" onclick="goToExport()">Generate Script →</button>
+        </div>
+      </div>
+ 
+      <div class="stats-row" id="stats-row"></div>
+ 
+      <div id="alert-box"></div>
+ 
+      <div id="questions-container"></div>
+ 
+      <div style="margin-top:20px;text-align:right">
+        <button class="btn btn-primary" onclick="goToExport()">Generate Google Apps Script →</button>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- ────── SECTION 4: Export ────── -->
+  <div class="section" id="sec-4">
+    <div class="card">
+      <div class="card-title">🚀 Your Google Apps Script</div>
+      <div class="card-desc">Copy this script and paste it into <strong>script.google.com</strong>. Run the <code>createForm()</code> function to instantly generate the Google Form in your Drive — complete with answer feedback.</div>
+ 
+      <div class="alert alert-info">
+        <span class="alert-icon">ℹ️</span>
+        <div>
+          <strong>How to use:</strong> Go to <a href="https://script.google.com" target="_blank" style="color:inherit;font-weight:600">script.google.com</a> → New project → paste the script → click Run → authorize → done. Your form will appear in Google Drive.
+        </div>
+      </div>
+ 
+      <div style="position:relative">
+        <pre class="script-box" id="script-output"></pre>
+        <button class="btn btn-outline btn-sm copy-btn" id="copy-btn" onclick="copyScript()">📋 Copy</button>
+      </div>
+ 
+      <div style="margin-top:16px;text-align:right;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+        <button class="btn btn-ghost" onclick="goBack()">← Back to Editor</button>
+        <button class="btn btn-green" onclick="downloadScript()">⬇ Download .gs File</button>
+      </div>
+    </div>
+  </div>
+ 
+</main>
+ 
+<script>
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+const state = {
+  apiKey: '',
+  questionsPdf: null,
+  answersPdf: null,
+  questions: [],          // [{id, type, text, options, correctAnswer, feedback, confidence, pageRef}]
+  currentSection: 1,
+};
+ 
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function showSection(n) {
+  [1,2,3,4].forEach(i => {
+    document.getElementById('sec-'+i).classList.toggle('visible', i===n);
+    const nav = document.getElementById('nav-'+i);
+    nav.classList.remove('active','done');
+    if (i===n) nav.classList.add('active');
+    else if (i<n) nav.classList.add('done');
+  });
+  state.currentSection = n;
+}
+ 
+function goBack() { showSection(3); }
+ 
+// ══════════════════════════════════════════════
+// API KEY
+// ══════════════════════════════════════════════
+function toggleApiKey() {
+  const el = document.getElementById('api-key');
+  const btn = el.nextElementSibling;
+  if (el.type === 'password') { el.type = 'text'; btn.textContent = 'Hide'; }
+  else { el.type = 'password'; btn.textContent = 'Show'; }
+}
+ 
+// ══════════════════════════════════════════════
+// FILE HANDLING
+// ══════════════════════════════════════════════
+function handleFile(which, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const zone = document.getElementById('drop-' + which);
+  zone.classList.add('has-file');
+  zone.querySelector('.drop-icon').textContent = '✅';
+  zone.querySelector('.drop-label').textContent = file.name;
+  zone.querySelector('.drop-sub').textContent = (file.size/1024/1024).toFixed(2) + ' MB';
+ 
+  if (which === 'q') state.questionsPdf = file;
+  else state.answersPdf = file;
+ 
+  checkReady();
+}
+ 
+['drop-q','drop-a'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('drag-over'); });
+  el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+  el.addEventListener('drop', e => {
+    e.preventDefault();
+    el.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type === 'application/pdf') {
+      const which = id === 'drop-q' ? 'q' : 'a';
+      const fakeInput = { files: [file] };
+      handleFile(which, fakeInput);
+    }
+  });
+});
+ 
+function checkReady() {
+  const key = document.getElementById('api-key').value.trim();
+  const ok = key && state.questionsPdf;
+  document.getElementById('btn-extract').disabled = !ok;
+}
+document.getElementById('api-key').addEventListener('input', checkReady);
+ 
+// ══════════════════════════════════════════════
+// PDF → BASE64 PER PAGE (using PDF.js CDN)
+// ══════════════════════════════════════════════
+async function loadPdfJs() {
+  if (window.pdfjsLib) return;
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = () => {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      res();
+    };
+    s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+ 
+async function pdfToPageImages(file, scale=2.0) {
+  await loadPdfJs();
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  const pages = [];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const vp = page.getViewport({ scale });
+    const canvas = document.createElement('canvas');
+    canvas.width = vp.width; canvas.height = vp.height;
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+    const b64 = canvas.toDataURL('image/jpeg', 0.92).split(',')[1];
+    pages.push({ pageNum: i, b64, total: pdf.numPages });
+  }
+  return pages;
+}
+ 
+// ══════════════════════════════════════════════
+// EXTRACTION
+// ══════════════════════════════════════════════
+async function startExtraction() {
+  state.apiKey = document.getElementById('api-key').value.trim();
+  if (!state.apiKey) return alert('Please enter your Anthropic API key.');
+  if (!state.questionsPdf) return alert('Please upload a question PDF.');
+ 
+  showSection(2);
+  setProgress(0, 'Loading PDF pages…');
+  addLog('info', 'Loading PDFs…');
+ 
+  try {
+    // Convert PDFs to images
+    const qPages = await pdfToPageImages(state.questionsPdf);
+    const aPages = state.answersPdf ? await pdfToPageImages(state.answersPdf) : [];
+ 
+    const total = qPages.length + aPages.length;
+    let done = 0;
+ 
+    addLog('success', `Question PDF: ${qPages.length} page(s) loaded`);
+    if (aPages.length) addLog('success', `Answer PDF: ${aPages.length} page(s) loaded`);
+ 
+    setProgress(5, 'Sending pages to Claude Vision…');
+ 
+    // --- Extract questions from question pages ---
+    const rawQuestions = [];
+    for (const pg of qPages) {
+      setProgress(5 + Math.round((done/total)*70), `Reading question page ${pg.pageNum}/${qPages.length}…`);
+      addLog('info', `Analysing Q-page ${pg.pageNum}…`);
+ 
+      const result = await extractFromPage(pg.b64, 'questions', pg.pageNum);
+      if (result.questions && result.questions.length) {
+        rawQuestions.push(...result.questions);
+        addLog('success', `Page ${pg.pageNum}: found ${result.questions.length} question(s)`);
+      } else {
+        addLog('warn', `Page ${pg.pageNum}: no questions detected`);
+      }
+      done++;
+    }
+ 
+    // --- Extract answers from answer pages ---
+    const rawAnswers = [];
+    for (const pg of aPages) {
+      setProgress(5 + Math.round((done/total)*70), `Reading answer page ${pg.pageNum}/${aPages.length}…`);
+      addLog('info', `Analysing A-page ${pg.pageNum}…`);
+ 
+      const result = await extractFromPage(pg.b64, 'answers', pg.pageNum);
+      if (result.answers && result.answers.length) {
+        rawAnswers.push(...result.answers);
+        addLog('success', `Page ${pg.pageNum}: found ${result.answers.length} answer(s)`);
+      } else {
+        addLog('warn', `Page ${pg.pageNum}: no answers detected`);
+      }
+      done++;
+    }
+ 
+    setProgress(80, 'Matching questions with answers…');
+    addLog('info', 'Matching answers to questions…');
+ 
+    // Match answers to questions
+    state.questions = matchAnswersToQuestions(rawQuestions, rawAnswers);
+ 
+    addLog('success', `Done! ${state.questions.length} question(s) ready for review.`);
+    setProgress(100, 'Extraction complete!');
+ 
+    setTimeout(() => {
+      renderQuestions();
+      showSection(3);
+    }, 800);
+ 
+  } catch (err) {
+    addLog('error', 'Error: ' + (err.message || err));
+    setProgress(0, 'Extraction failed — see error above');
+  }
+}
+ 
+async function extractFromPage(b64, mode, pageNum) {
+  const isQuestions = mode === 'questions';
+ 
+  const prompt = isQuestions ? `You are extracting science exam questions from a worksheet image.
+ 
+STRICT RULES — follow exactly:
+1. Only transcribe text you can CLEARLY read. If a word is unclear, write [UNCLEAR] in place of it.
+2. Do NOT guess, infer, or fill in any content you cannot see.
+3. For MCQ: list all options exactly as printed (A, B, C, D or 1,2,3,4). 
+4. For open-ended: note that it is open-ended.
+5. Assign a confidence score: "high" (clearly readable), "mid" (some uncertainty), "low" (significant uncertainty).
+6. Include the question number exactly as printed.
+7. If a question spans multiple parts (e.g. 3a, 3b), list each part separately.
+ 
+Return ONLY valid JSON — no markdown, no preamble:
+{
+  "questions": [
+    {
+      "id": "Q1",
+      "number": "1",
+      "type": "mcq",
+      "text": "exact question text here",
+      "options": ["A. option text", "B. option text", "C. option text", "D. option text"],
+      "confidence": "high",
+      "pageRef": ${pageNum}
+    },
+    {
+      "id": "Q2",
+      "number": "2",
+      "type": "open",
+      "text": "exact question text here",
+      "options": [],
+      "confidence": "high",
+      "pageRef": ${pageNum}
+    }
+  ]
+}
+If no questions found on this page, return: {"questions": []}` :
+`You are extracting answers and feedback from a science answer key / marking scheme image.
+ 
+STRICT RULES:
+1. Only transcribe text you can CLEARLY read. Use [UNCLEAR] for anything uncertain.
+2. Do NOT guess or infer any content.
+3. Match answers to question numbers exactly as printed.
+4. For MCQ: the answer is a letter (A/B/C/D) or number.
+5. For open-ended: transcribe the model answer or marking points verbatim.
+6. Include any feedback or explanation given in the mark scheme.
+ 
+Return ONLY valid JSON — no markdown, no preamble:
+{
+  "answers": [
+    {
+      "questionNumber": "1",
+      "answer": "B",
+      "feedback": "Exact feedback or model answer text here",
+      "confidence": "high"
+    }
+  ]
+}
+If no answers found, return: {"answers": []}`;
+ 
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': state.apiKey, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 4096,
+      messages: [{
+        role: 'user',
+        content: [
+          { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } },
+          { type: 'text', text: prompt }
+        ]
+      }]
+    })
+  });
+ 
+  if (!resp.ok) {
+    const err = await resp.json().catch(() => ({}));
+    throw new Error(err.error?.message || `API error ${resp.status}`);
+  }
+ 
+  const data = await resp.json();
+  const text = data.content.map(c => c.text || '').join('');
+ 
+  // Safe JSON parse
+  try {
+    const cleaned = text.replace(/```json\s*/gi,'').replace(/```\s*/g,'').trim();
+    return JSON.parse(cleaned);
+  } catch {
+    console.warn('Could not parse JSON from page', pageNum, text);
+    return isQuestions ? { questions: [] } : { answers: [] };
+  }
+}
+ 
+function matchAnswersToQuestions(questions, answers) {
+  const ansMap = {};
+  answers.forEach(a => {
+    const key = String(a.questionNumber).trim().toLowerCase();
+    ansMap[key] = a;
+  });
+ 
+  return questions.map((q, idx) => {
+    const key = String(q.number).trim().toLowerCase();
+    const ans = ansMap[key] || null;
+    return {
+      id: q.id || 'Q'+(idx+1),
+      number: q.number || String(idx+1),
+      type: q.type || 'mcq',
+      text: q.text || '',
+      options: q.options || [],
+      correctAnswer: ans ? ans.answer : '',
+      feedback: ans ? (ans.feedback || '') : '',
+      confidence: lowerConfidence(q.confidence, ans?.confidence),
+      pageRef: q.pageRef || 1,
+      answerMatched: !!ans,
+    };
+  });
+}
+ 
+function lowerConfidence(a, b) {
+  const rank = { high:3, mid:2, low:1, undefined:2, null:2 };
+  const ra = rank[a] ?? 2, rb = rank[b] ?? 2;
+  const min = Math.min(ra,rb);
+  return min===3?'high':min===2?'mid':'low';
+}
+ 
+// ══════════════════════════════════════════════
+// PROGRESS & LOG
+// ══════════════════════════════════════════════
+function setProgress(pct, label) {
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = label;
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('header-status').textContent = label;
+}
+ 
+function addLog(type, msg) {
+  const log = document.getElementById('page-log');
+  const icon = { info:'ℹ️', success:'✅', warn:'⚠️', error:'❌' }[type] || 'ℹ️';
+  const el = document.createElement('div');
+  el.className = 'alert alert-' + (type==='warn'?'warn':type==='error'?'error':type==='success'?'success':'info');
+  el.style.padding = '8px 12px';
+  el.style.margin = '0';
+  el.innerHTML = `<span class="alert-icon">${icon}</span><span>${msg}</span>`;
+  log.appendChild(el);
+  log.scrollTop = log.scrollHeight;
+}
+ 
+// ══════════════════════════════════════════════
+// RENDER QUESTION EDITOR
+// ══════════════════════════════════════════════
+function renderQuestions() {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+ 
+  // Stats
+  const mcq = state.questions.filter(q=>q.type==='mcq').length;
+  const oeq = state.questions.filter(q=>q.type==='open').length;
+  const unmatched = state.questions.filter(q=>!q.answerMatched).length;
+  const low = state.questions.filter(q=>q.confidence==='low').length;
+ 
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-box"><div class="stat-num">${state.questions.length}</div><div class="stat-lbl">Total Questions</div></div>
+    <div class="stat-box"><div class="stat-num">${mcq}</div><div class="stat-lbl">MCQ</div></div>
+    <div class="stat-box"><div class="stat-num">${oeq}</div><div class="stat-lbl">Open-Ended</div></div>
+    <div class="stat-box"><div class="stat-num ${unmatched?'confidence-low':''}">${unmatched}</div><div class="stat-lbl">No Answer Matched</div></div>
+    <div class="stat-box"><div class="stat-num ${low?'confidence-low':''}">${low}</div><div class="stat-lbl">Low Confidence</div></div>
+  `;
+ 
+  // Alert for issues
+  const alertBox = document.getElementById('alert-box');
+  alertBox.innerHTML = '';
+  if (unmatched || low) {
+    alertBox.innerHTML = `<div class="alert alert-warn"><span class="alert-icon">⚠️</span>
+      <div><strong>${unmatched} question(s)</strong> had no matching answer and <strong>${low}</strong> have low OCR confidence. Please review these before generating the script.</div>
+    </div>`;
+  }
+ 
+  state.questions.forEach((q, idx) => renderQuestionCard(q, idx, container));
+}
+ 
+function renderQuestionCard(q, idx, container) {
+  const confColor = q.confidence==='high'?'confidence-high':q.confidence==='low'?'confidence-low':'confidence-mid';
+  const badge = q.type==='mcq'?'MCQ':'Open-Ended';
+  const badgeClass = q.type==='mcq'?'badge-mcq':'badge-oeq';
+ 
+  const card = document.createElement('div');
+  card.className = 'q-card' + (q.confidence==='low' || !q.answerMatched ? ' expanded' : '');
+  card.id = 'qcard-'+idx;
+ 
+  const optionsHtml = q.type==='mcq' ? `
+    <div class="field-row">
+      <label>Options</label>
+      <div class="options-list" id="opts-${idx}">
+        ${q.options.map((opt, oi) => {
+          const letter = opt.match(/^([A-D1-4])[.)]/)?.[1] || String.fromCharCode(65+oi);
+          const text = opt.replace(/^[A-D1-4][.)]\s*/,'');
+          const isAns = q.correctAnswer && (letter === q.correctAnswer || opt === q.correctAnswer);
+          return `<div class="option-row ${isAns?'is-answer':''}" id="optrow-${idx}-${oi}">
+            <div class="option-letter">${letter}</div>
+            <input type="text" value="${escHtml(text)}" oninput="updateOption(${idx},${oi},this.value)">
+            <button class="btn btn-ghost btn-sm" onclick="removeOption(${idx},${oi})" title="Remove">✕</button>
+          </div>`;
+        }).join('')}
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="addOption(${idx})" style="margin-top:4px">+ Add Option</button>
+    </div>
+    <div class="field-row">
+      <label>Correct Answer</label>
+      <div class="answer-select" id="ans-chips-${idx}">
+        ${q.options.map((opt, oi) => {
+          const letter = opt.match(/^([A-D1-4])[.)]/)?.[1] || String.fromCharCode(65+oi);
+          const isSelected = q.correctAnswer && (letter===q.correctAnswer||opt===q.correctAnswer);
+          return `<div class="ans-chip ${isSelected?'selected':''}" onclick="selectAnswer(${idx},'${letter}')">${letter}</div>`;
+        }).join('')}
+      </div>
+    </div>` : '';
+ 
+  card.innerHTML = `
+    <div class="q-header" onclick="toggleCard(${idx})">
+      <div class="tag ${badgeClass} q-badge">${badge}</div>
+      <div style="font-size:11px;font-weight:700;color:var(--text2);flex-shrink:0">Q${q.number}</div>
+      <div class="q-title">${escHtml(q.text.substring(0,80))}${q.text.length>80?'…':''}</div>
+      ${!q.answerMatched?'<span class="tag" style="background:var(--red-light);color:var(--red);font-size:10px">No Answer</span>':''}
+      <span class="${confColor}" style="font-size:10px;font-weight:700;flex-shrink:0">${q.confidence?.toUpperCase()||'?'}</span>
+      <div class="q-toggle">⌄</div>
+    </div>
+    <div class="q-body">
+      <div class="field-row">
+        <label>Question Text</label>
+        <textarea rows="3" oninput="updateQ(${idx},'text',this.value)">${escHtml(q.text)}</textarea>
+      </div>
+      <div class="field-row">
+        <label>Question Type</label>
+        <select onchange="changeType(${idx},this.value)">
+          <option value="mcq" ${q.type==='mcq'?'selected':''}>Multiple Choice (MCQ)</option>
+          <option value="open" ${q.type==='open'?'selected':''}>Open-Ended</option>
+        </select>
+      </div>
+      ${optionsHtml}
+      <div class="field-row">
+        <label>${q.type==='mcq'?'Answer Feedback / Explanation':'Model Answer / Mark Scheme'}</label>
+        <textarea rows="3" oninput="updateQ(${idx},'feedback',this.value)">${escHtml(q.feedback)}</textarea>
+        <div class="hint">This text will appear as feedback in the Google Form after the student submits.</div>
+      </div>
+      <div style="margin-top:12px;text-align:right">
+        <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${idx})">🗑 Delete</button>
+      </div>
+    </div>`;
+ 
+  container.appendChild(card);
+}
+ 
+function toggleCard(idx) {
+  document.getElementById('qcard-'+idx).classList.toggle('expanded');
+}
+function updateQ(idx, field, val) { state.questions[idx][field] = val; }
+function updateOption(idx, oi, val) {
+  const opt = state.questions[idx].options[oi];
+  const letter = opt.match(/^([A-D1-4])[.)]/)?.[1] || String.fromCharCode(65+oi);
+  state.questions[idx].options[oi] = letter + '. ' + val;
+}
+function selectAnswer(idx, letter) {
+  state.questions[idx].correctAnswer = letter;
+  // Update chip UI
+  const chips = document.getElementById('ans-chips-'+idx);
+  if (chips) chips.querySelectorAll('.ans-chip').forEach(c => {
+    c.classList.toggle('selected', c.textContent.trim()===letter);
+  });
+  // Highlight option rows
+  const opts = document.getElementById('opts-'+idx);
+  if (opts) opts.querySelectorAll('.option-row').forEach(row => {
+    const rowLetter = row.querySelector('.option-letter')?.textContent.trim();
+    row.classList.toggle('is-answer', rowLetter===letter);
+  });
+}
+function changeType(idx, type) {
+  state.questions[idx].type = type;
+  rerenderCard(idx);
+}
+function addOption(idx) {
+  const q = state.questions[idx];
+  const letter = String.fromCharCode(65 + q.options.length);
+  q.options.push(letter + '. ');
+  rerenderCard(idx);
+}
+function removeOption(idx, oi) {
+  state.questions[idx].options.splice(oi, 1);
+  rerenderCard(idx);
+}
+function deleteQuestion(idx) {
+  if (!confirm('Delete this question?')) return;
+  state.questions.splice(idx, 1);
+  renderQuestions();
+}
+function addQuestion() {
+  state.questions.push({
+    id: 'Q'+(state.questions.length+1),
+    number: String(state.questions.length+1),
+    type: 'mcq',
+    text: '',
+    options: ['A. ', 'B. ', 'C. ', 'D. '],
+    correctAnswer: '',
+    feedback: '',
+    confidence: 'high',
+    answerMatched: true,
+  });
+  renderQuestions();
+  const last = document.getElementById('qcard-'+(state.questions.length-1));
+  last?.classList.add('expanded');
+  last?.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function rerenderCard(idx) {
+  const container = document.getElementById('questions-container');
+  const old = document.getElementById('qcard-'+idx);
+  const temp = document.createElement('div');
+  renderQuestionCard(state.questions[idx], idx, temp);
+  const newCard = temp.firstChild;
+  newCard.classList.add('expanded');
+  container.replaceChild(newCard, old);
+}
+ 
+function escHtml(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+ 
+// ══════════════════════════════════════════════
+// SCRIPT GENERATION
+// ══════════════════════════════════════════════
+function goToExport() {
+  const script = generateScript();
+  document.getElementById('script-output').textContent = script;
+  showSection(4);
+}
+ 
+function generateScript() {
+  const title = document.getElementById('form-title').value.trim() || 'Science Worksheet';
+  const qs = state.questions;
+ 
+  const qLines = qs.map((q, i) => {
+    if (q.type === 'mcq') {
+      const opts = q.options.map(o => {
+        const text = o.replace(/^[A-D1-4][.)]\s*/,'');
+        return `    "${jse(text)}"`;
+      }).join(',\n');
+      const correctIdx = q.options.findIndex(o => {
+        const letter = o.match(/^([A-D1-4])[.)]/)?.[1];
+        return letter === q.correctAnswer || o === q.correctAnswer;
+      });
+ 
+      return `
+  // ── Question ${q.number} (MCQ) ──
+  {
+    var item${i} = form.addMultipleChoiceItem();
+    item${i}.setTitle("${jse(q.text)}");
+    item${i}.setRequired(true);
+    var choices${i} = [
+${opts}
+    ].map(function(txt, idx) {
+      var isCorrect = (idx === ${correctIdx});
+      return item${i}.createChoice(txt, isCorrect ? FormApp.PageNavigationType.SUBMIT : FormApp.PageNavigationType.SUBMIT);
+    });
+    // Set correct answer with feedback
+    var feedback${i} = FormApp.createFeedback()
+      .setText("${jse(q.feedback || 'The correct answer is ' + q.correctAnswer + '.')}")
+      .build();
+    item${i}.setChoices([
+${q.options.map((o, oi) => {
+  const text = o.replace(/^[A-D1-4][.)]\s*/,'');
+  const isCorrect = oi === correctIdx;
+  return `      item${i}.createChoice("${jse(text)}", ${isCorrect})`;
+}).join(',\n')}
+    ]);
+    item${i}.setFeedbackForCorrect(feedback${i});
+    item${i}.setFeedbackForIncorrect(FormApp.createFeedback().setText("${jse(q.feedback || 'Review this question.')}").build());
+    item${i}.setPoints(1);
+  }`;
+    } else {
+      return `
+  // ── Question ${q.number} (Open-Ended) ──
+  {
+    var item${i} = form.addParagraphTextItem();
+    item${i}.setTitle("${jse(q.text)}");
+    item${i}.setRequired(true);
+    item${i}.setHelpText("${jse(q.feedback ? 'Model Answer: ' + q.feedback : '')}");
+  }`;
+    }
+  }).join('\n');
+ 
+  return `// ════════════════════════════════════════════════════
+// Google Apps Script — Auto-generated by Science Worksheet Converter
+// Generated: ${new Date().toLocaleString('en-SG', {timeZone:'Asia/Singapore'})}
+// Form: ${title}
+// Questions: ${qs.length}
+// ════════════════════════════════════════════════════
+//
+// HOW TO USE:
+//   1. Open https://script.google.com → New project
+//   2. Paste this entire script
+//   3. Click Run → createForm()
+//   4. Authorize when prompted
+//   5. Find your new form in Google Drive
+//
+// ════════════════════════════════════════════════════
+ 
+function createForm() {
+  var form = FormApp.create("${jse(title)}");
+  form.setIsQuiz(true);
+  form.setCollectEmail(false);
+  form.setShowLinkToRespondAgain(true);
+  form.setPublishingSummary(true);
+  form.setDescription("Auto-generated from PDF worksheet. ${qs.length} question(s).");
+${qLines}
+ 
+  // ── Done ──
+  var url = form.getPublishedUrl();
+  var editUrl = form.getEditUrl();
+  Logger.log("✅ Form created successfully!");
+  Logger.log("📋 View URL: " + url);
+  Logger.log("✏️  Edit URL: " + editUrl);
+ 
+  // Show a dialog with the links
+  var ui = SpreadsheetApp.getUi ? SpreadsheetApp.getUi() : null;
+  Browser.msgBox(
+    "Form Created!",
+    "View: " + url + "\\n\\nEdit: " + editUrl,
+    Browser.Buttons.OK
+  );
+}`;
+}
+ 
+function jse(str) {
+  return String(str||'').replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n').replace(/\r/g,'');
+}
+ 
+function copyScript() {
+  const text = document.getElementById('script-output').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✓ Copied!';
+    btn.style.background = 'var(--green)';
+    btn.style.color = '#fff';
+    setTimeout(() => { btn.textContent = '📋 Copy'; btn.style.background=''; btn.style.color=''; }, 2000);
+  });
+}
+ 
+function downloadScript() {
+  const text = document.getElementById('script-output').textContent;
+  const title = (document.getElementById('form-title').value.trim() || 'science-form').replace(/\s+/g,'-').toLowerCase();
+  const blob = new Blob([text], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = title + '.gs';
+  a.click();
+}
+</script>
+</body>
+</html>
+ 
